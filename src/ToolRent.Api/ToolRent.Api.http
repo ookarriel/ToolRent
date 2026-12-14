@@ -1,0 +1,95 @@
+@base = https://localhost:7177/api/v1
+
+### 1. Login (devuelve el JWT — copiarlo para los pasos siguientes)
+POST {{base}}/Auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@toolrent.cl",
+  "password": "Admin2026*"
+}
+
+### 2. Listar herramientas (pegar el token del paso 1)
+GET {{base}}/Herramientas
+Authorization: Bearer PEGA_AQUI_EL_TOKEN
+
+### 3. Crear herramienta (solo Administrador)
+POST {{base}}/Herramientas
+Authorization: Bearer PEGA_AQUI_EL_TOKEN
+Content-Type: application/json
+
+{
+  "codigoPatrimonial": "TR-0001",
+  "nombre": "Taladro Percutor 13mm",
+  "marca": "Bosch",
+  "tarifaDiaria": 5000,
+  "idCategoria": 1
+}
+
+### 4. Crear herramienta con tarifa negativa (debe responder 400)
+POST {{base}}/Herramientas
+Authorization: Bearer PEGA_AQUI_EL_TOKEN
+Content-Type: application/json
+
+{
+  "codigoPatrimonial": "TR-ERROR",
+  "nombre": "Tarifa invalida",
+  "marca": "Bosch",
+  "tarifaDiaria": -100,
+  "idCategoria": 1
+}
+
+### 5. Crear cliente (solo Administrador)
+POST {{base}}/Clientes
+Authorization: Bearer PEGA_AQUI_EL_TOKEN
+Content-Type: application/json
+
+{
+  "nombre": "Constructora Sur SpA",
+  "email": "contacto@constructorasur.cl",
+  "telefono": "912345678"
+}
+
+### 6. Crear arriendo (la herramienta debe estar Disponible)
+POST {{base}}/Arriendos
+Authorization: Bearer PEGA_AQUI_EL_TOKEN
+Content-Type: application/json
+
+{
+  "idHerramienta": 1,
+  "idCliente": 1,
+  "fechaInicio": "2026-12-15T09:00:00Z",
+  "fechaFin": "2026-12-18T09:00:00Z"
+}
+
+### 7. Segundo arriendo de la MISMA herramienta (debe responder 409)
+POST {{base}}/Arriendos
+Authorization: Bearer PEGA_AQUI_EL_TOKEN
+Content-Type: application/json
+
+{
+  "idHerramienta": 1,
+  "idCliente": 1,
+  "fechaInicio": "2026-12-16T09:00:00Z",
+  "fechaFin": "2026-12-17T09:00:00Z"
+}
+
+### 8. Finalizar el arriendo (la herramienta vuelve a Disponible)
+PUT {{base}}/Arriendos/1/finalizar
+Authorization: Bearer PEGA_AQUI_EL_TOKEN
+
+### 9. Registrar mantención (la herramienta pasa a En Mantencion)
+POST {{base}}/Mantenciones
+Authorization: Bearer PEGA_AQUI_EL_TOKEN
+Content-Type: application/json
+
+{
+  "idHerramienta": 1,
+  "fechaInicio": "2026-12-19T09:00:00Z",
+  "descripcion": "Cambio de carbones y revisión general",
+  "costo": 25000
+}
+
+### 10. Finalizar mantención (vuelve a Disponible)
+PUT {{base}}/Mantenciones/1/finalizar
+Authorization: Bearer PEGA_AQUI_EL_TOKEN
